@@ -5,7 +5,7 @@ cd "$(dirname "$0")"; rm -rf obj; mkdir -p obj ../../dist
 dotnet publish ../../src/SkinPlayer/SkinPlayer.csproj -c Release -r win-x64 --self-contained true -p:DebugType=none -p:DebugSymbols=false -o "$(cygpath -w "$PWD/obj/app")" </dev/null | grep -E "error|->" || true
 test -f obj/app/SkinPlayer.exe
 rm -rf obj/app/Skins obj/app/Visualisers; rm -f obj/app/*.pdb obj/app/*.xml
-cp ../../src/SkinPlayer/ThirdParty/LICENCES.txt ../../THIRD-PARTY-NOTICES.txt ../../LICENSE.txt obj/app/
+cp ../../src/SkinPlayer/ThirdParty/LICENCES.txt ../../THIRD-PARTY-NOTICES.txt ../../LICENSE.txt ../../PRIVACY.md ../../TERMS.md obj/app/
 P="$(cygpath -u "$USERPROFILE")/.nuget/packages/microsoft.netcore.app.runtime.win-x64"; R="$P/$(ls "$P" | sort -V | tail -1)"
 cp "$R/LICENSE.TXT" obj/app/dotnet-licence.txt; cp "$R/THIRD-PARTY-NOTICES.TXT" obj/app/dotnet-notices.txt
 for f in obj/app/spotify-client-id.txt obj/app/settings.json; do test ! -e $f || { echo "personal file in the program: $f"; exit 1; }; done

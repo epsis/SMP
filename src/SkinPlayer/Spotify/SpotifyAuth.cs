@@ -112,10 +112,14 @@ public sealed class SpotifyAuth
         });
     }
 
+    /// <summary>Signed out, or Spotify took the permission back: everything kept from Spotify goes (SpotifyBridge).</summary>
+    public event Action? SignedOut;
     public void SignOut()
     {
+        bool was = _refresh != null || File.Exists(TokenFile);
         _access = _refresh = null;
         try { File.Delete(TokenFile); } catch { }
+        if (was) SignedOut?.Invoke();
     }
 
     public async Task<string?> GetAccessTokenAsync()

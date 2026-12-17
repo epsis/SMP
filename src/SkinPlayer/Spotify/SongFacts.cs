@@ -12,6 +12,7 @@ public static class SongFacts
     public sealed record Fact(string Album = "", long Ms = 0, int Track = 0, bool Playable = true);
     static readonly ConcurrentDictionary<string, Fact> Known = new();
 
+    public static void Forget() => Known.Clear();
     public static Fact? Get(string uri) => Known.GetValueOrDefault(uri);
 
     public static void Learn(string uri, string album = "", long ms = 0, int track = 0, bool? playable = null)

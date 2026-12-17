@@ -68,6 +68,8 @@ public sealed class HeldQueue
     /// <summary>True when one was handed over while this song plays (so Spotify's queue isn't really empty yet).</summary>
     public bool HandedDuring(NowPlaying now) => _handedDuring != null && Key(now) == _handedDuring;
     List<QueueItem>? _cleared;
+    /// <summary>Spotify was disconnected: its songs go, your own files stay.</summary>
+    public void ForgetSpotify() { lock (_lock) { _items = [.. _items.Where(i => Library.LocalLibrary.IsLocal(i.Uri))]; _cleared = null; } Save(); }
     /// <summary>"Remove all": takes every song out, keeping them for Undo. The number taken out.</summary>
     public int Clear() { List<QueueItem> all; lock (_lock) { all = _items; _items = []; _cleared = all; } Save(); Log.Write($"held queue: removed all ({all.Count})"); return all.Count; }
     /// <summary>Puts back what "Remove all" took out, before anything added since.</summary>

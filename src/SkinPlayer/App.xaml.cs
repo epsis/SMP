@@ -8,7 +8,7 @@ public partial class App : Application
     {
         DispatcherUnhandledException += (_, ex) => { Log.Write("UNHANDLED: " + ex.Exception); ex.Handled = true; };
         TaskScheduler.UnobservedTaskException += (_, ex) => { Log.Write("UNOBSERVED: " + ex.Exception); ex.SetObserved(); };
-        base.OnStartup(e);
+        base.OnStartup(e); Log.Trim();
 
         if (e.Args is ["--test", var input, var output])
         {

@@ -50,7 +50,7 @@ public sealed class SetupWindow : Window
     public SetupWindow(Func<bool> signedIn, Func<Task> signIn)
     {
         _signedIn = signedIn; _signIn = signIn;
-        Title = "Set up SMP"; Width = 1000; Height = 700; MinWidth = 720; MinHeight = 520; WindowStartupLocation = WindowStartupLocation.CenterScreen;
+        Title = "Set up SMP"; Width = 1000; Height = 760; MinWidth = 720; MinHeight = 520; WindowStartupLocation = WindowStartupLocation.CenterScreen;
         Background = Back; Foreground = Fore; FontFamily = new("Segoe UI"); FontSize = 14; UseLayoutRounding = true; AllowDrop = true;
 
         // the steps, on the left
@@ -106,7 +106,7 @@ public sealed class SetupWindow : Window
         Para("It is optional: play, pause and skip, skins, visualisers and your own music all work without it. Linking needs Spotify Premium and takes about five minutes, once, because Spotify wants everyone to use an app ID of their own. It is free:"),
         _ids,
         Para("Then link. Your browser opens Spotify's sign-in page: click Agree there and come back here. SMP never sees your password.", true),
-        _link, _linkStatus,
+        _link, Agreements.Line("By linking Spotify you agree to SMP's {terms} and {privacy}.", Dim), _linkStatus,
         Para("You can also do this later: Options > Account.", true));
 
     static Hyperlink WebLink(string text, string url)

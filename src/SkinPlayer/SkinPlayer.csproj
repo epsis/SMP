@@ -8,10 +8,11 @@
     <AssemblyName>SkinPlayer</AssemblyName>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <RootNamespace>SkinPlayer</RootNamespace>
-    <Version>1.4.0</Version>
+    <Version>1.5.0</Version>
     <Product>SMP</Product>
     <AssemblyTitle>SMP</AssemblyTitle>
-    <Company>SMP</Company>
+    <Company>epsis</Company>
+    <Copyright>Copyright © 2026 epsis. GNU GPL version 3.</Copyright>
     <!-- made from branding/icon-source.png by branding/make-icon.ps1 -->
     <ApplicationIcon Condition="Exists('..\..\branding\smp.ico')">..\..\branding\smp.ico</ApplicationIcon>
     <!-- no folder names of the PC it was built on in the program -->
@@ -32,6 +33,9 @@
     <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.4370.26" />
     <EmbeddedResource Include="Engine\*" LogicalName="Engine.%(Filename)%(Extension)" />
     <EmbeddedResource Include="..\..\branding\smp.ico" LogicalName="smp.ico" Condition="Exists('..\..\branding\smp.ico')" />
+    <EmbeddedResource Include="..\..\PRIVACY.md" LogicalName="PRIVACY.md" />
+    <EmbeddedResource Include="..\..\TERMS.md" LogicalName="TERMS.md" />
+    <EmbeddedResource Include="..\..\LICENSE.txt" LogicalName="LICENSE.txt" />
     <EmbeddedResource Include="ThirdParty\*" LogicalName="Engine.%(Filename)%(Extension)" />
   </ItemGroup>
   <ItemGroup>

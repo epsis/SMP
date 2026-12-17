@@ -469,10 +469,16 @@ bridge asks once per album, not per song.
 - Crossfade: MixedPlayer.TickAsync starts the next file early; only file to file.
 - `--eqtest <folder> [songs]` (SoundTest.cs) measures what comes out at the very end, muted. One very loud song stays level at some bands: it has no room left.
 
+## 1.5.0 (Pub8)
+- PRIVACY.md, TERMS.md and LICENSE.txt are built into the program (Agreements.cs). Agreeing is asked for only under "Link Spotify" in the setup guide.
+- `SpotifyAuth.SignedOut` deletes what came from Spotify, as PRIVACY.md says. If SMP starts keeping something new, change PRIVACY.md too.
+- A release tag may be "v1.5.0" or "SMP_v1.5.0"; 1.4.1 only reads the first.
+- `SpotifyBridge.OpenOrGetSpotify`: the labels OPEN SPOTIFY and GET SPOTIFY FREE are the ones Spotify's design rules name.
+
 ## Pub5
 - The program is called SMP (exe, data folder and install folder are still SkinPlayer, so settings carry on). Never write out a longer name with Spotify in it. Icon: branding/make-icon.ps1. The accent colour is #4FA3E0, not Spotify's green.
 - PlaybackClock: a new track length is believed at once only after `NewTrack`; otherwise it must last 2 s, and 5 s must have passed since a seek (it used to be believed as soon as the seek was confirmed, so the bar jumped). On another device the bar moves at once and the first late answer is ignored. `--synctest <folder>`.
-- Updates.cs: set `Repo` to "owner/name" to switch the update check on. Release tags are versions ("v1.5.0"). Keep `<Version>` in SkinPlayer.csproj, `Version` in tools/Installer/Setup.cs and the read-me the same.
+- Updates.cs: `Repo` is the GitHub "owner/name"; while that is private or has no release, GitHub answers 404 and nothing is shown. Release tags are versions ("v1.5.0"). Keep `<Version>` in SkinPlayer.csproj, `Version` in tools/Installer/Setup.cs and the read-me the same.
 - PathMap keeps the build PC's folder names out of the program.
 
 ## SkinLab (development tool, tools/SkinLab)

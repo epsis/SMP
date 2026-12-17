@@ -68,6 +68,11 @@ public sealed class SpotifyBridge : Skins.ISkinPlayer, IDisposable
             return ok;
         }, () => _upNext.Items.Any(q => q.Queued), Path.Combine(Log.Folder, "queue.json"));
         Held.Changed += () => QueueChanged?.Invoke();
+        Auth.SignedOut += () => // as PRIVACY.md promises
+        {
+            Held.ForgetSpotify(); SongFacts.Forget(); Covers.Clear(); Settings.Current.LastDevice = null; Settings.Current.Save(); Log.Clear();
+            Log.Write("signed out: the sign-in, Spotify's songs in the queue, the last device and the log were deleted");
+        };
         _heldTick = new System.Threading.Timer(_ => _ = TickQueuesAsync(), null, 1000, 1000);
         _likes = new Likes(_api);
         _upNext = new UpNext(_api, _likes);
@@ -397,9 +402,13 @@ public sealed class SpotifyBridge : Skins.ISkinPlayer, IDisposable
         StateChanged?.Invoke();
     }
 
-    public static void OpenSpotifyApp()
+    /// <summary>The address for "OPEN SPOTIFY": the song when it is one of Spotify's, else the app itself.</summary>
+    internal static string LinkFor(string? uri) => uri != null && System.Text.RegularExpressions.Regex.IsMatch(uri, "^spotify:(track|episode):[A-Za-z0-9]+$") ? uri : "spotify:";
+    public static void OpenOrGetSpotify(string? uri)
     {
-        try { Process.Start(new ProcessStartInfo("spotify:") { UseShellExecute = true }); }
+        var to = SpotifyLauncher.Installed ? LinkFor(uri) : "https://www.spotify.com/download/windows/";
+        if (Environment.GetEnvironmentVariable("SKINPLAYER_DATA") != null) { Log.Write("open spotify: would open " + to + " (not in a test folder)"); return; }
+        try { Process.Start(new ProcessStartInfo(to) { UseShellExecute = true }); }
         catch (Exception ex) { Log.Write("open spotify: " + ex.Message); }
     }
 

@@ -20,7 +20,7 @@ using Microsoft.Win32;
 
 static class Setup
 {
-    public const string Version = "1.4.0";
+    public const string Version = "1.5.0";
     const string List = "files.txt", Marker = "installed.txt", ProgId = "SkinPlayer.wmz";
     // --test <folder>: everything, the registry keys too, goes to places of its own
     static string _test;
@@ -194,7 +194,7 @@ class Window : Form
         Add(new Label { Text = remove ? "Uninstall SMP" : "SMP", Font = new Font("Segoe UI Semibold", 16), AutoSize = true, Location = new Point(22, 18) });
         _text = Add(new Label { Location = new Point(24, 60), Size = new Size(452, 70) });
         _one = Add(new CheckBox { Location = new Point(26, 134), Size = new Size(450, 26) }); _two = Add(new CheckBox { Location = new Point(26, 162), Size = new Size(450, 26), Visible = !remove });
-        _web = Add(new LinkLabel { Location = new Point(24, 192), Size = new Size(452, 40), LinkColor = Color.FromArgb(0x1D, 0xB9, 0x54), Visible = false });
+        _web = Add(new LinkLabel { Location = new Point(24, 192), Size = new Size(452, 40), LinkColor = Color.FromArgb(0x4F, 0xA3, 0xE0), Visible = false });
         _bar = Add(new ProgressBar { Location = new Point(26, 222), Size = new Size(448, 10), Visible = false });
         _go = Add(Button(remove ? "Uninstall" : Setup.Installed ? "Update" : "Install", 268, true)); _close = Add(Button("Cancel", 376, false)); AcceptButton = _go; CancelButton = _close;
         if (remove) { _text.Text = "This removes the program and its shortcuts. Your own music files and skins elsewhere on this PC stay as they are."; _one.Text = "Also delete my settings, and skins I added to SMP"; }
@@ -211,7 +211,7 @@ class Window : Form
     T Add<T>(T c) where T : Control { Controls.Add(c); return c; }
     static Button Button(string text, int x, bool main)
     {
-        var b = new Button { Text = text, Location = new Point(x, 250), Size = new Size(100, 34), FlatStyle = FlatStyle.Flat, BackColor = main ? Color.FromArgb(0x1D, 0xB9, 0x54) : Color.FromArgb(0x3A, 0x3A, 0x3A), ForeColor = main ? Color.Black : Color.White };
+        var b = new Button { Text = text, Location = new Point(x, 250), Size = new Size(100, 34), FlatStyle = FlatStyle.Flat, BackColor = main ? Color.FromArgb(0x4F, 0xA3, 0xE0) : Color.FromArgb(0x3A, 0x3A, 0x3A), ForeColor = main ? Color.Black : Color.White };
         b.FlatAppearance.BorderSize = 0; return b;
     }
 

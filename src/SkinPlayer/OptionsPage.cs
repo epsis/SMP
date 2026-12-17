@@ -165,7 +165,9 @@ public sealed class OptionsPage : ScrollViewer
         up.Children.Add(found);
         Check("Look for a new version once a day", My.CheckUpdates, v => My.CheckUpdates = v);
         Note("Asks GitHub for the number of the newest version. It sends no details about you or your music (GitHub sees your internet address, as any website does), and nothing is downloaded or installed by itself.");
-        Note("Song details, cover pictures and playlists of Spotify songs: content from Spotify. SMP isn't made or endorsed by Spotify, or by Microsoft.");
+        var about = Agreements.Line("Copyright © 2026 epsis. Free software under the {licence}. See also the {privacy} and {terms}.", Fg); _page.Children.Add(about);
+        Note("Song details and artwork from Spotify");
+        Note("SMP isn't affiliated with or endorsed by Spotify or Microsoft.");
 
         Heading("Advanced");
         var row = new WrapPanel(); _page.Children.Add(row);

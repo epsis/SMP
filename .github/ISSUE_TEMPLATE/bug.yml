@@ -1,0 +1,59 @@
+name: Something doesn't work
+description: Report a fault in SMP or in how a skin works
+title: "[Bug] "
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Everyone can read this report.** Please leave out private details: your name, email, Spotify Client ID, and folder names that contain your user name.
+        Don't paste the whole log. If a few lines of it help, read them first and take out anything private.
+  - type: input
+    id: version
+    attributes:
+      label: SMP version
+      description: See Options > About.
+      placeholder: "1.5.0"
+    validations:
+      required: true
+  - type: input
+    id: windows
+    attributes:
+      label: Windows version
+      description: Press the Windows key + R, type winver and press Enter.
+      placeholder: "Windows 11, version 25H2"
+    validations:
+      required: true
+  - type: input
+    id: skin
+    attributes:
+      label: Skin
+      description: The skin's name and where you got it. Leave this empty if it happens with every skin.
+  - type: dropdown
+    id: playing
+    attributes:
+      label: What was playing?
+      options:
+        - Spotify, linked to SMP
+        - Spotify, not linked
+        - My own music files
+        - Nothing
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps
+      description: What did you do, one step at a time?
+      placeholder: |
+        1. Opened the skin …
+        2. Clicked …
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: What happened, and what did you expect?
+      description: A picture of the skin helps. Check that it shows nothing private.
+    validations:
+      required: true

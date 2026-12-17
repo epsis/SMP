@@ -1,43 +1,73 @@
 # SMP
 
-A skinnable player for Spotify and your own music: a small pop-out controller for Windows that wears Windows Media Player skins.
+A skinnable player for Spotify and your own music: a small pop-out controller for Windows that wears classic Windows Media Player skins.
+
+<p>
+<img src="docs/skin-rusty.png" alt="The Rusty skin, with bars moving to the music" height="260">
+<img src="docs/skin-anemone.png" alt="The anemone skin" height="260">
+<img src="docs/skin-claw.png" alt="The claw skin" height="260">
+<img src="docs/skin-utomjording.png" alt="The Utomjording skin, with a visualiser" height="260">
+</p>
+
+*Skins shown: Rusty, anemone, claw and Utomjording. They belong to their makers and don't come with SMP.*
 
 ## What it does
-WMP skins load and control Spotify. Right-click a skin for its menu (size, shuffle, like…),
-or hold Ctrl and turn the mouse wheel to resize it. "Customise…" holds the skins and visualisers: preview, favourite, and drop new files on it to add them. "Browse Spotify…", or the Browse tab of a large skin playlist, searches all of Spotify and your library, and plays or queues from it. "Lock windows" moves all of a skin's windows together. The skin used last opens at the next start. See `ENGINE-NOTES.md`.
+- Loads Windows Media Player skins (`.wmz`) and makes their buttons, sliders, playlists and visualisers work.
+- Plays, pauses, skips and seeks in the Spotify app on your PC. After linking Spotify it also likes songs, sets the volume, shows and changes what plays next, plays on your other devices, and searches Spotify and your library.
+- Plays your own music files (mp3, flac, m4a, wma, wav, ogg), with a ten-band equaliser, crossfade and volume levelling. Those effects work on your own files only, not on Spotify.
+- Shows visualisers: remakes of the classic ones, 491 MilkDrop presets, and presets you add.
 
-## Build and run
-Needs the .NET 10 SDK on Windows 10 (19041) or later.
+## What you need
+- Windows 10 (version 2004 or later) or Windows 11, 64-bit.
+- The Spotify desktop app, to control Spotify.
+- Spotify Premium, only if you want to link Spotify.
+- Microsoft's WebView2 Runtime. Windows 11 has it; the installer tells you if it is missing.
+
+## Install it
+1. Download `SMP-Setup.exe` from the [Releases page](https://github.com/epsis/SMP/releases).
+2. Open it. Windows will probably say "Windows protected your PC", because SMP has no paid certificate. The release page gives the file's SHA-256, so you can check that you have the same file.
+3. If you trust it, click **More info**, then **Run anyway**.
+4. Click **Install**. It is installed for you only, without an administrator password. SMP is then in the Start menu.
+
+To remove it: Windows Settings > Apps > Installed apps > SMP.
+
+## Get skins
+SMP comes without skins. The setup guide in SMP links to sites that have them, such as the [Internet Archive's collection](https://archive.org/details/windowsmediaplayerskinscollection) and the [Windows Media Player Skins Archive](https://wmpskinsarchive.neocities.org/). Drop the `.wmz` files on the SMP window to add them.
+
+Right-click a skin for its menu. Hold Ctrl and turn the mouse wheel to resize it.
+
+## Link Spotify (optional)
+Playing, pausing, skipping, skins, visualisers and your own music work without this. Linking needs Spotify Premium and a free Spotify app ID of your own, because Spotify lets an app made by one person serve only a few people.
+
+1. Open [Spotify's developer dashboard](https://developer.spotify.com/dashboard) and log in.
+2. Click **Create app**. Any name and description will do.
+3. Under "Redirect URIs", add exactly `http://127.0.0.1:8888/callback`.
+4. Tick **Web API**, then save.
+5. Copy the app's **Client ID** into SMP (the setup guide, or Options > Account) and sign in. SMP never needs the client secret. Don't give it to anyone.
+
+## Visualisers
+Click a skin's visualiser button, or choose one under Customise > Visualisers. You can add MilkDrop presets (`.milk`) and try Winamp visualiser plug-ins (`vis_*.dll`), though few have been tested. Plug-ins are programs, so add only ones you trust. Microsoft's own visualisers don't come with SMP: Alchemy is used from your own copy of Windows.
+
+## Something doesn't work?
+[Report it](https://github.com/epsis/SMP/issues/new/choose). Everyone can read reports, so leave out private details.
+
+## Privacy
+SMP keeps its data on your PC, and its developer receives nothing. It talks to Spotify (if you link it) and to GitHub (to look for a new version, which you can switch off). See the [privacy policy](PRIVACY.md) and the [terms](TERMS.md).
+
+## Build it yourself
+Needs the .NET 10 SDK on Windows.
 
     dotnet run --project src\SkinPlayer
 
-## How it talks to Spotify
-- **Windows media controls** (local, no sign-in): title, artist, album, art, play/pause, next, previous, seek, position.
-  Also shuffle/repeat if Spotify exposes them there.
-- **Spotify Web API** (after "Sign in to Spotify"): like/unlike, shuffle and repeat (incl. repeat one), volume, up-next queue.
-  Also the songs of the playing album or playlist (to tell queued songs apart) and starting a given song.
-  Called on track change, button press, and by slow polls (every 2 min while playing here, 15 s elsewhere, 60 s idle): the Personal tier has quotas.
-
-Everyone uses a Spotify app ID of their own (setup explains how); none is in the program. Without one the basics work: play, pause, skip, skins, visualisers, your own music.
-Sign-in uses PKCE with redirect `http://127.0.0.1:8888/callback`. The refresh token is DPAPI-encrypted in
-`%LOCALAPPDATA%\SkinPlayer\spotify-token.bin`; the log is next to it in `log.txt`.
-
-## What is in here
 - `src/SkinPlayer`: the program (C#, WPF). `Engine` holds the skin engine (JavaScript, shown in WebView2), `ThirdParty` the work of others.
 - `tools/Installer`: `bash tools/Installer/build.sh` builds `dist/SMP-Setup.exe`.
 - `tools/SkinLab`: a development tool that presses everything in a skin and reports what doesn't work.
 - `ENGINE-NOTES.md`: how the skin engine works, and why.
 
-No skins are included: they belong to the people who made them. The setup guide in the program links to sites that have them.
-Microsoft's own visualisers aren't included either. Alchemy is used from the user's own copy of Windows.
+## Credits and licence
+Copyright © 2026 epsis. SMP is free software under the [GNU General Public License, version 3](LICENSE.txt). It comes without any warranty.
 
-## Privacy
-SMP has no accounts, adverts or tracking. It talks to Spotify (only after linking), to GitHub for the update check (can be
-switched off) and otherwise to nobody. Settings, the log and the encrypted sign-in stay in `%LOCALAPPDATA%\SkinPlayer`.
-
-## Credits
 - butterchurn, butterchurn-presets and milkdrop-preset-converter by Jordan Berg (MIT), and the many makers of the MilkDrop presets.
-- Microsoft Edge WebView2. Licences: `THIRD-PARTY-NOTICES.txt`.
-- Song details and cover pictures of Spotify songs: content from Spotify.
+- Microsoft Edge WebView2 and .NET. All licences: [THIRD-PARTY-NOTICES.txt](THIRD-PARTY-NOTICES.txt).
 
-SMP is made by a fan. It isn't made or endorsed by Spotify or Microsoft.
+Not affiliated with or endorsed by Spotify or Microsoft. Windows Media Player is a trademark of Microsoft.

@@ -1,4 +1,4 @@
-SMP 1.4.0 - READ ME FIRST
+SMP 1.5.0 - READ ME FIRST
 =========================
 
 SMP is a small Spotify controller that looks like the old Windows
@@ -68,8 +68,11 @@ GOOD TO KNOW
 - A skin is too small? Hold Ctrl and turn the mouse wheel.
 - The equaliser and sound effects work on your own music files. Programs
   can't change the sound of Spotify, so there they only move.
-- Options > About shows your version. "Check for updates" starts working once
-  SMP has a download page.
+- Options > About shows your version, and "Check for updates" looks for a
+  newer one. SMP never downloads or installs anything by itself.
 - The file "log.txt" in %LOCALAPPDATA%\SkinPlayer says what went wrong if
   something does. Your settings are in that folder too.
+- SMP keeps its data on your PC and sends nothing to its developer. The privacy
+  policy and terms are in Options > About.
+- SMP is free software under the GNU GPL, version 3. You may share it.
 - To remove it: Windows Settings > Apps > Installed apps > SMP.

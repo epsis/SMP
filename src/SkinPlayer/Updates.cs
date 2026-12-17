@@ -9,12 +9,12 @@ namespace SkinPlayer;
 
 /// <summary>
 /// Tells when there is a new version: asks GitHub for the newest release, once a day at most, and shows a small notice with a link
-/// to its page. It never downloads or installs anything. A release's tag is its version: "v1.5.0" or "1.5.0".
+/// to its page. It never downloads or installs anything. A release's tag holds its version: "v1.5.0", "SMP_v1.5.0" or "1.5.0".
 /// </summary>
 public static class Updates
 {
     /// <summary>Where the releases are, as "owner/name" on GitHub. While this is empty nothing is asked.</summary>
-    public const string Repo = "";
+    public static readonly string Repo = "epsis/SMP";
 
     public sealed record Release(Version Version, string Page);
     public static Version Mine => typeof(Updates).Assembly.GetName().Version ?? new(0, 0, 0);
@@ -24,7 +24,7 @@ public static class Updates
     {
         using var d = JsonDocument.Parse(json); var r = d.RootElement; if (r.ValueKind != JsonValueKind.Object) return null;
         string Text(string n) => r.TryGetProperty(n, out var x) && x.ValueKind == JsonValueKind.String ? x.GetString()! : "";
-        if (!Version.TryParse(Text("tag_name").Trim().TrimStart('v', 'V'), out var v)) return null;
+        var tag = System.Text.RegularExpressions.Regex.Match(Text("tag_name"), @"\d+\.\d+(\.\d+)?"); if (!tag.Success || !Version.TryParse(tag.Value, out var v)) return null;
         var page = Text("html_url"); // only ever a page of the project itself
         return new(new(v.Major, v.Minor, Math.Max(0, v.Build)), page.StartsWith($"https://github.com/{repo}/", StringComparison.OrdinalIgnoreCase) ? page : $"https://github.com/{repo}/releases");
     }
@@ -46,11 +46,12 @@ public static class Updates
         try
         {
             var r = await NewestAsync(Repo); Settings.Current.UpdateCheckedAt = DateTimeOffset.Now; Settings.Current.Save();
-            return r != null && Newer(r.Version, Mine) ? ($"Version {r.Version} is out.", r.Page) : ("You have the newest version.", null);
+            return Say(r);
         }
         catch (Exception ex) { Log.Write("updates: " + ex.Message); return ("GitHub couldn't be reached. Try again later.", null); }
     }
 
+    internal static (string Text, string? Page) Say(Release? r) => r == null ? ("No published releases yet.", null) : Newer(r.Version, Mine) ? ($"Version {r.Version} is out.", r.Page) : ("You have the newest version.", null);
     internal static bool Due(bool on, DateTimeOffset last, DateTimeOffset now) => on && (now - last >= TimeSpan.FromDays(1) || last > now);
 
     /// <summary>At start. Each new version is mentioned once.</summary>

@@ -31,10 +31,27 @@ public static class SeekTest
             string Json(string tag, string page) => $"{{\"tag_name\":\"{tag}\",\"html_url\":\"{page}\"}}"; var mine = new Version(1, 4, 0, 0);
             var r = Updates.Read(Json("v1.5.0", "https://github.com/a/b/releases/tag/v1.5.0"), "a/b"); Is("newer version", r != null && Updates.Newer(r.Version, mine) && r.Page.EndsWith("v1.5.0"), r);
             Is("same and older", !Updates.Newer(Updates.Read(Json("1.4", ""), "a/b")!.Version, mine) && !Updates.Newer(Updates.Read(Json("v1.3.9", ""), "a/b")!.Version, mine) && Updates.Newer(Updates.Read(Json("v1.10.0", ""), "a/b")!.Version, mine));
+            Is("links to Spotify", SpotifyBridge.LinkFor("spotify:track:4uLU6h") == "spotify:track:4uLU6h" && SpotifyBridge.LinkFor("file:///C:/x.mp3") == "spotify:" && SpotifyBridge.LinkFor(null) == "spotify:" && SpotifyBridge.LinkFor("spotify:track:1\" /x") == "spotify:");
+            Is("other tags", Updates.Read(Json("SMP_v1.4.0", ""), "a/b")!.Version == new Version(1, 4, 0) && Updates.Read(Json("SMP v1.5", ""), "a/b")!.Version == new Version(1, 5, 0));
             Is("a page elsewhere isn't opened", Updates.Read(Json("v9.0.0", "https://evil.example/a/b"), "a/b")!.Page == "https://github.com/a/b/releases"); Is("an odd tag", Updates.Read(Json("latest", ""), "a/b") == null);
             Is("once a day", Updates.Due(true, At(-90000), At(0)) && !Updates.Due(true, At(-3600), At(0)) && !Updates.Due(false, default, At(0)));
             var h = new Fake(); var n = await Updates.NewestAsync("a/b", h); Is("the question", h.Asked == "https://api.github.com/repos/a/b/releases/latest" && h.Agent == "SkinPlayer" && n?.Version == new Version(2, 0, 0), h.Asked + " as " + h.Agent); h.Status = HttpStatusCode.NotFound; Is("no release yet", await Updates.NewestAsync("a/b", h) == null);
+            Is("what the button says", Updates.Say(null).Text == "No published releases yet." && Updates.Say(n).Page != null && Updates.Say(Updates.Read(Json("v" + Updates.Mine.ToString(3), ""), "a/b")) == ("You have the newest version.", null));
             var w = Updates.Notice(n!); w.Show(); await Task.Delay(600); var v = (FrameworkElement)w.Content; var b = new RenderTargetBitmap((int)v.ActualWidth, (int)v.ActualHeight, 96, 96, System.Windows.Media.PixelFormats.Pbgra32); b.Render(w); var e = new PngBitmapEncoder(); e.Frames.Add(BitmapFrame.Create(b)); using (var f = File.Create(Path.Combine(dir, "notice.png"))) e.Save(f); Is("notice", !w.IsActive, $"{v.ActualWidth:0}x{v.ActualHeight:0}"); w.Close();
+            if (Environment.GetEnvironmentVariable("SKINPLAYER_DATA") != null)
+            {   // signing out deletes what came from Spotify; only ever in a test folder
+                Directory.CreateDirectory(Log.Folder); string F(string n) => Path.Combine(Log.Folder, n);
+                File.WriteAllBytes(F("spotify-token.bin"), System.Security.Cryptography.ProtectedData.Protect("made-up"u8.ToArray(), null, System.Security.Cryptography.DataProtectionScope.CurrentUser));
+                File.WriteAllText(F("queue.json"), "[{\"Title\":\"A\",\"Artist\":\"B\",\"Uri\":\"spotify:track:1\"},{\"Title\":\"Mine\",\"Artist\":\"C\",\"Uri\":\"file:///C:/x.mp3\"}]");
+                Settings.Current.LastDevice = "d1"; Log.Write("old \"A\"");
+                using (var bridge = new SpotifyBridge())
+                {
+                    bool before = bridge.Auth.IsSignedIn && bridge.Held.Items.Count == 2; bridge.Auth.SignOut();
+                    Is("signing out", before && !File.Exists(F("spotify-token.bin")) && bridge.Held.Items is [{ Title: "Mine" }] && !File.ReadAllText(F("queue.json")).Contains("spotify:") && Settings.Current.LastDevice == null && !File.ReadAllText(F("log.txt")).Contains("old"), before);
+                }
+                File.WriteAllText(F("log.txt"), string.Concat(Enumerable.Repeat("a line of the log\n", 70000)) + "last\n"); Log.Trim(); var cut = File.ReadAllText(F("log.txt")); Is("a long log is cut", cut.Length < 210000 && cut.StartsWith("a line") && cut.EndsWith("last\n"), cut.Length);
+            }
+            foreach (var n2 in new[] { Agreements.Privacy, Agreements.Terms, Agreements.Licence }) { var a = Agreements.Make(n2); a.WindowStartupLocation = WindowStartupLocation.Manual; a.Left = -20000; a.ShowActivated = a.ShowInTaskbar = false; a.Show(); await Task.Delay(400); var av = (FrameworkElement)a.Content; var ab = new RenderTargetBitmap((int)av.ActualWidth, (int)av.ActualHeight, 96, 96, System.Windows.Media.PixelFormats.Pbgra32); ab.Render(a); var ae = new PngBitmapEncoder(); ae.Frames.Add(BitmapFrame.Create(ab)); using (var f = File.Create(Path.Combine(dir, n2 + ".png"))) ae.Save(f); a.Close(); }
             log.AppendLine("done"); File.WriteAllText(Path.Combine(dir, "synctest.txt"), log.ToString());
         }
         catch (Exception ex) { Is("failed", false, ex); }

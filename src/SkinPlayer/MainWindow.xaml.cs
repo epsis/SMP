@@ -127,11 +127,7 @@ public partial class MainWindow : Window
     async void Like_Click(object s, RoutedEventArgs e) => await _player.ToggleLikeAsync();
     async void AlbumLike_Click(object s, RoutedEventArgs e) => await _player.SetAlbumLikedAsync(_bridge.State.AlbumLiked != true);
     /// <summary>Spotify's design rules name the two labels: its app is here, or it has to be got first.</summary>
-    void Open_Click(object s, RoutedEventArgs e)
-    {
-        if (Spotify.SpotifyLauncher.Installed) SpotifyBridge.OpenSpotifyApp();
-        else try { System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("https://www.spotify.com/download/windows/") { UseShellExecute = true }); } catch (Exception ex) { Log.Write("get spotify: " + ex.Message); }
-    }
+    void Open_Click(object s, RoutedEventArgs e) => SpotifyBridge.OpenOrGetSpotify(_player.State.TrackUri);
     Skins.SkinSession? _skin;
 
     void OpenOptions() => OpenCustomise(Customise.Tab.Options);

@@ -319,7 +319,8 @@ public sealed class SkinWindow : Window
         // just these: Customise, Browse and Play on, Options, Size, Exit (liking is the title's heart and Ctrl+Alt+L; the rest is in Options)
         Add("Customise…", _session.RequestCustomise, tip: "Skins and visualisers: choose, preview, add");
         Line();
-        Add("Open Spotify browser…", () => _session.OpenBrowse(), tip: "Your library, search, albums, artists and playlists, in the colours of this skin");
+        Add(Spotify.SpotifyLauncher.Installed ? "OPEN SPOTIFY" : "GET SPOTIFY FREE", () => Spotify.SpotifyBridge.OpenOrGetSpotify(_session.Player.State.TrackUri), tip: Spotify.SpotifyLauncher.Installed ? "Shows the song that plays in the Spotify app" : "Opens Spotify's download page");
+        Add("Browse Spotify…", () => _session.OpenBrowse(), tip: "Your library, search, albums, artists and playlists, in the colours of this skin");
         var on = new MenuItem { Header = "Play on" + (s.Device != "" ? $" ({s.Device})" : ""), IsEnabled = _session.Player.IsSignedIn };
         on.Items.Add(new MenuItem { Header = "Looking for devices…", IsEnabled = false });
         on.SubmenuOpened += async (_, _) =>
