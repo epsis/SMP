@@ -1,0 +1,7 @@
+The licence for SMP has not been chosen yet.
+
+Until one is put here, all rights are reserved by the author: you may look at
+the code, but there is no permission to copy, change or pass it on.
+
+The work of others inside SMP has its own licences: see
+THIRD-PARTY-NOTICES.txt.

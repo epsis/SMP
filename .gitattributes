@@ -1,0 +1,6 @@
+* text=auto
+*.zip binary
+*.ico binary
+*.png binary
+*.sh text eol=lf
+*.min.js -diff

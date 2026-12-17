@@ -1,0 +1,41 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AssemblyName>SkinPlayer</AssemblyName>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <RootNamespace>SkinPlayer</RootNamespace>
+    <Version>1.4.0</Version>
+    <Product>SMP</Product>
+    <AssemblyTitle>SMP</AssemblyTitle>
+    <Company>SMP</Company>
+    <!-- made from branding/icon-source.png by branding/make-icon.ps1 -->
+    <ApplicationIcon Condition="Exists('..\..\branding\smp.ico')">..\..\branding\smp.ico</ApplicationIcon>
+    <!-- no folder names of the PC it was built on in the program -->
+    <PathMap>$(MSBuildProjectDirectory)=/SkinPlayer</PathMap>
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+  </PropertyGroup>
+  <!-- The helper for original visualisers: a 32-bit program for 32-bit plug-ins, and a 64-bit one. Windows comes with a compiler for that. -->
+  <Target Name="BuildHelper" BeforeTargets="BeforeBuild" Inputs="Helper\VisHelper.cs" Outputs="obj\VisHelper.exe;obj\VisHelper64.exe">
+    <MakeDir Directories="obj" />
+    <Exec Command="&quot;$(WINDIR)\Microsoft.NET\Framework\v4.0.30319\csc.exe&quot; /nologo /optimize /target:winexe /platform:x86 /out:obj\VisHelper.exe /r:System.Windows.Forms.dll /r:System.Drawing.dll Helper\VisHelper.cs" />
+    <Exec Command="&quot;$(WINDIR)\Microsoft.NET\Framework64\v4.0.30319\csc.exe&quot; /nologo /optimize /target:winexe /platform:x64 /out:obj\VisHelper64.exe /r:System.Windows.Forms.dll /r:System.Drawing.dll Helper\VisHelper.cs" />
+  </Target>
+  <ItemGroup>
+    <InternalsVisibleTo Include="SkinLab" /><!-- tools\SkinLab, for development; not part of the player -->
+    <Compile Remove="Helper\**" />
+    <EmbeddedResource Include="obj\VisHelper.exe" LogicalName="Helper.exe" />
+    <EmbeddedResource Include="obj\VisHelper64.exe" LogicalName="Helper64.exe" />
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.4370.26" />
+    <EmbeddedResource Include="Engine\*" LogicalName="Engine.%(Filename)%(Extension)" />
+    <EmbeddedResource Include="..\..\branding\smp.ico" LogicalName="smp.ico" Condition="Exists('..\..\branding\smp.ico')" />
+    <EmbeddedResource Include="ThirdParty\*" LogicalName="Engine.%(Filename)%(Extension)" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- WPF projects drop System.IO from the implicit usings -->
+    <Using Include="System.IO" />
+  </ItemGroup>
+</Project>

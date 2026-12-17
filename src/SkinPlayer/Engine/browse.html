@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Spotify browser</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'">
+<style>
+*{box-sizing:border-box}
+:root{--bg:#202124;--panel:#2b2c30;--line:#3a3b40;--fg:#e8e8e8;--dim:#a4a6ab;--hi:#3d6fa8;--hover:rgba(255,255,255,.07);--fs:13px}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);font:var(--fs) "Segoe UI",Tahoma,sans-serif;user-select:none;overflow:hidden}
+body{display:grid;grid-template:auto 1fr auto/170px 1fr}
+header{grid-column:1/3;display:flex;gap:6px;align-items:center;padding:8px;background:var(--panel);border-bottom:1px solid var(--line)}
+input{flex:1;min-width:60px;background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:3px;font:inherit;padding:5px 8px}
+button{background:transparent;color:var(--fg);border:1px solid var(--line);border-radius:3px;font:inherit;padding:4px 9px;cursor:default;white-space:nowrap}
+button:hover{background:var(--hover)} button[aria-pressed=true]{background:var(--hi);border-color:var(--hi);color:var(--onhi,#fff)}
+button:disabled{opacity:.45}
+:focus-visible{outline:2px solid var(--fg);outline-offset:-2px}
+nav#side{display:flex;flex-direction:column;padding:6px;gap:2px;background:var(--panel);border-right:1px solid var(--line);overflow:auto}
+nav#side button{border:0;text-align:left;padding:6px 9px}
+nav#side .cap{color:var(--dim);font-size:.8em;text-transform:uppercase;letter-spacing:.06em;padding:8px 9px 2px} nav#side .cap:first-child{padding-top:2px}
+body.small nav#side .cap{display:none}
+#types{display:flex;gap:3px}
+main{display:flex;flex-direction:column;min-height:0;min-width:0}
+#head{display:flex;gap:10px;align-items:center;padding:8px 10px;border-bottom:1px solid var(--line);min-height:46px}
+#head img{width:56px;height:56px;border-radius:3px;object-fit:cover;flex:none} #head img[hidden]{display:none}
+#title{flex:1;min-width:0} #title b{display:block;font-size:1.15em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis} #title span{color:var(--dim);font-size:.9em}
+#note{margin:0;padding:6px 10px;color:var(--dim);font-size:.92em} #note:empty{display:none}
+#list{flex:1;overflow-y:auto;outline:0;padding:2px 0}
+.row{display:grid;grid-template-columns:34px 1fr auto auto auto;gap:8px;align-items:center;padding:3px 8px;min-height:40px}
+.row:hover{background:var(--hover)} .row.on{background:var(--hi);color:var(--onhi,#fff)} .row.on .sub{color:var(--onhisub,#e6e6e6)}
+body.small .row.on{color:inherit} body.small .row.on .sub{color:var(--dim)}
+.row img,.row .ph{width:34px;height:34px;border-radius:2px;object-fit:cover;background:var(--line)}
+.row.artist img,.row.artist .ph{border-radius:50%}
+.txt{min-width:0} .name,.sub{white-space:nowrap;overflow:hidden;text-overflow:ellipsis} .sub{color:var(--dim);font-size:.88em}
+.len{color:var(--dim);font-size:.88em;font-variant-numeric:tabular-nums}
+.row button{border:0;padding:2px 6px;font-size:1.05em;opacity:.75} .row button:hover{opacity:1}
+.like.yes{color:#e0436b;opacity:1}
+#loading{padding:3px 10px;color:var(--dim);font-size:.88em} #loading[hidden]{display:none}
+/* previous searches: like the result rows, in the page's (or the skin's) own colours */
+header{position:relative}
+#recent{position:absolute;z-index:20;padding:2px 0 3px;background:var(--solid,var(--panel));border:1px solid var(--line);border-radius:3px;box-shadow:0 4px 14px rgba(0,0,0,.4);overflow-y:auto} #recent[hidden]{display:none}
+#recent .cap{color:var(--dim);font-size:.85em;padding:2px 10px 1px}
+#recent .r{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;padding:2px 6px 2px 10px;min-height:28px;cursor:default}
+#recent .r:hover{background:var(--hover)}
+#recent .ic{color:var(--dim);text-align:center} #recent .q{white-space:nowrap;overflow:hidden;text-overflow:ellipsis} #recent .k{color:var(--dim);font-size:.85em}
+#recent .x{border:0;padding:0 6px;opacity:.55} #recent .x:hover{opacity:1}
+body.small #recent .r{min-height:22px;padding:1px 4px;gap:5px} body.small #recent .cap{padding:1px 6px}
+#empty{padding:24px;text-align:center;color:var(--dim)} #empty:empty{display:none}
+footer{grid-column:1/3;padding:5px 10px;font-size:.88em;color:var(--dim);border-top:1px solid var(--line);min-height:26px;display:flex;justify-content:space-between;gap:10px}
+footer .bad{color:#f08a7a}
+#menu{position:fixed;background:var(--panel);border:1px solid var(--line);box-shadow:0 4px 14px rgba(0,0,0,.45);padding:3px;z-index:9;min-width:170px}
+#menu button{display:block;width:100%;text-align:left;border:0;padding:5px 12px}
+#menu[hidden]{display:none}
+::-webkit-scrollbar{width:10px} ::-webkit-scrollbar-thumb{background:var(--scroll,#666);border-radius:5px;border:2px solid transparent;background-clip:padding-box}
+body.textured{background-repeat:repeat;background-attachment:fixed}
+body.textured header,body.textured nav#side,body.textured footer{background:var(--panel)}
+/* small: inside a skin's playlist */
+body.small{grid-template:auto auto 1fr auto/1fr}
+body.small header{grid-column:1;flex-wrap:wrap;padding:4px;gap:4px}
+body.small nav#side{flex-direction:row;flex-wrap:wrap;border:0;border-bottom:1px solid var(--line);padding:3px}
+body.small nav#side button{padding:2px 6px}
+body.small #head{min-height:0;padding:4px 6px} body.small #head img{width:34px;height:34px}
+body.small .row{grid-template-columns:24px 1fr auto auto;min-height:28px;padding:1px 4px;gap:5px} body.small .row img,body.small .row .ph{width:24px;height:24px} body.small .len{display:none}
+body.small footer{grid-column:1;padding:2px 6px;min-height:0}
+body.small button{padding:2px 6px}
+/* tucked: scrolling down the list slides the search bar (and in a skin the library buttons) out of the way; scrolling up brings them back */
+header,body.small nav#side{max-height:120px;transition:max-height .18s ease,padding .18s ease,opacity .18s ease}
+#head img{transition:width .18s ease,height .18s ease}
+body.tuck header,body.small.tuck nav#side{max-height:0;padding-top:0;padding-bottom:0;border-bottom-width:0;opacity:0;overflow:hidden}
+body.tuck #head{min-height:0;padding-top:4px;padding-bottom:4px} body.tuck #head img{width:28px;height:28px} body.tuck #title span{display:none}
+</style></head><body>
+<header><input id="q" type="search" placeholder="Search all of Spotify" aria-label="Search all of Spotify" autocomplete="off" spellcheck="false"><div id="recent" role="listbox" aria-label="Previous searches" hidden></div>
+<div id="types" role="group" aria-label="Search for"><button data-type="track">Songs</button><button data-type="album">Albums</button><button data-type="artist">Artists</button><button data-type="playlist">Playlists</button></div></header>
+<nav id="side" aria-label="Your library">
+<button data-list="playlists">Playlists</button><button data-list="liked">Liked Songs</button><button data-list="albums">Albums</button><button data-list="artists">Artists</button><button data-list="recent">Recently played</button>
+</nav>
+<main><div id="head"><button id="back" title="Back" aria-label="Back">◀</button><img id="art" alt="" hidden><div id="title"><b></b><span></span></div>
+<button id="likehead" class="like" hidden></button><button id="playall">▶ Play</button><button id="queueall" title="Add all its songs to the queue">+ Queue all</button><button id="refresh" title="Ask Spotify again" aria-label="Refresh">⟳</button></div>
+<p id="note"></p>
+<div id="list" tabindex="0" role="listbox" aria-label="Results"></div><div id="empty"></div><div id="loading" hidden>Loading more…</div></main>
+<footer><span id="status" role="status" aria-live="polite"></span><span id="hint">Double-click to play · right-click for more</span></footer>
+<div id="menu" role="menu" hidden></div>
+<script src="browse.js"></script></body></html>

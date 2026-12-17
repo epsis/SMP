@@ -1,0 +1,75 @@
+SMP 1.4.0 - READ ME FIRST
+=========================
+
+SMP is a small Spotify controller that looks like the old Windows
+Media Player skins. It also plays the music files on your own PC.
+It is free, made by a fan. It isn't made by Spotify or Microsoft.
+
+
+WHAT YOU NEED
+-------------
+- Windows 10 or 11 (64-bit).
+- The Spotify program for Windows (from spotify.com or the Microsoft Store),
+  signed in. SMP steers that program; it doesn't stream by itself.
+  If you only want to play your own music files, you don't need Spotify.
+- Microsoft's free WebView2 Runtime. Nearly every PC has it already; the
+  installer tells you if yours doesn't, and where to get it.
+- Spotify Premium, but only if you want to link your account (step 3).
+
+
+1. INSTALL IT
+-------------
+1. Unzip this folder first (right-click the zip > Extract All).
+2. Double-click SMP-Setup.exe.
+3. Windows will probably show a blue box: "Windows protected your PC".
+   It does that for every program it hasn't seen often and that has no paid
+   certificate. If you trust the person who gave you this file:
+   click "More info", then "Run anyway".
+4. Click Install. It is installed for you only and doesn't ask for an
+   administrator password. You find it in the Start menu as SMP.
+
+
+2. GET A SKIN
+-------------
+SMP comes without skins, because they belong to the people who made
+them. The first time it starts, it lists websites that have hundreds of them.
+Download a few (the files end in .wmz) and drop them on the SMP window.
+
+
+3. LINK SPOTIFY (YOU CAN SKIP THIS)
+-----------------------------------
+Without linking ("basic mode") you can already play, pause, skip, use skins
+and visualisers, and play your own music files. Nothing to sign in to.
+
+Linking adds: liking songs, seeing and changing what plays next, searching
+Spotify, your playlists, and playing on your other devices.
+
+Spotify asks everyone to use an "app ID" of their own for this. It is free,
+takes about five minutes, once, and needs Spotify Premium. The setup window
+shows you each step and has buttons for the parts to copy:
+
+1. Open Spotify's developer page (the setup window has a button for it) and
+   log in with your own Spotify account. Accept the terms if you agree.
+2. Choose "Create app". Any name and description will do.
+3. Copy the "Redirect URI" from SMP and paste it there.
+4. Tick "Web API", accept, and save.
+5. Copy the "Client ID" from the page and paste it into SMP.
+   NOT the "client secret": SMP never needs it. Don't give it to
+   anybody.
+6. Click Link. Spotify's own page opens in your browser: click Agree.
+
+Please don't use somebody else's Client ID: make your own, and don't share it.
+You can also do this later: Options > Account.
+
+
+GOOD TO KNOW
+------------
+- Right-click a skin for the menu: other skins, visualisers, Options.
+- A skin is too small? Hold Ctrl and turn the mouse wheel.
+- The equaliser and sound effects work on your own music files. Programs
+  can't change the sound of Spotify, so there they only move.
+- Options > About shows your version. "Check for updates" starts working once
+  SMP has a download page.
+- The file "log.txt" in %LOCALAPPDATA%\SkinPlayer says what went wrong if
+  something does. Your settings are in that folder too.
+- To remove it: Windows Settings > Apps > Installed apps > SMP.

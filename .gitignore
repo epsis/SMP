@@ -1,0 +1,28 @@
+# built files (the installer goes on the Releases page, not in here)
+bin/
+obj/
+dist/
+
+# personal: never upload these
+spotify-client-id.txt
+spotify-token*
+settings.json
+queue.json
+log.txt
+*.log
+*.user
+.vs/
+.claude/
+
+# made by others, or by testing
+*.wmz
+*.wma
+mpvis*.dll
+*.milk
+*.avs
+tools/SkinLab/corpus/
+tools/SkinLab/runs/
+SkinLab results*.html
+node_modules/
+Visualisers/
+Skins/*.zip

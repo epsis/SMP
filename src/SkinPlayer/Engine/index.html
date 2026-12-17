@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; media-src 'self' blob:; connect-src 'self'; frame-src 'self'">
+<style>
+html,body{margin:0;background:transparent;overflow:hidden;user-select:none;cursor:default;width:100%;height:100%}
+#root{position:absolute;left:0;top:0;overflow:hidden;isolation:isolate}
+.el{position:absolute;pointer-events:none;box-sizing:border-box}
+.el.native{pointer-events:auto}
+.el>canvas.bg{position:absolute;left:0;top:0;z-index:0;display:block}
+.txt{white-space:pre;overflow:hidden;line-height:1.2}
+.txt.wrap{white-space:pre-wrap}
+.txt>span{display:inline-block;white-space:inherit}
+.list{display:flex;flex-direction:column;overflow:hidden;scrollbar-width:thin;scrollbar-color:color-mix(in srgb,currentColor 45%,transparent) transparent;font:11px Tahoma,"Segoe UI",sans-serif}
+.list .rows{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;position:relative}
+.list .row,.list .cols{display:grid;grid-template-columns:var(--cols);column-gap:6px;padding:1px 4px;white-space:nowrap}
+.z0{background:var(--z0)}.z1{background:var(--z1)}.list .zebra{display:flex;flex-direction:column}.list .zebra>*{flex:none}.list .zebra>.fill{flex:1}
+.list .row.one{display:block}
+.list .row>*{overflow:hidden;text-overflow:ellipsis;min-width:0}
+.list .row .a{opacity:.75}.list .row .r{text-align:right}
+.list .cols{position:sticky;top:0;z-index:1;padding:2px 4px;background:color-mix(in srgb,currentColor 14%,var(--solid));border-bottom:1px solid color-mix(in srgb,currentColor 35%,transparent)}
+.list .cols>span{position:relative;overflow:hidden;text-overflow:ellipsis}.list .cols>span[title]{cursor:pointer}.list .arrow{font-style:normal;padding-left:3px}
+.list .grip{position:absolute;right:0;top:0;bottom:0;width:6px;cursor:col-resize;border-right:1px solid color-mix(in srgb,currentColor 35%,transparent)}
+.list .row.now{color:var(--now,inherit);background:var(--nowb,rgba(128,128,128,.35))}
+.list .row.off{opacity:.5}.list.offcol .row.off{opacity:1;color:var(--off)}
+.list .row.on{outline:1px solid rgba(160,160,160,.8);outline-offset:-1px}
+.list.selcol .row.on{outline:0;color:var(--lost);background:var(--lostb)}.list.selcol.has .row.on{color:var(--sel);background:var(--selb)}
+.list .drop,.list .tabs button.drop{all:unset;margin-left:auto;display:flex;align-items:center;gap:4px;min-width:0;cursor:pointer;box-sizing:border-box;padding:1px 4px}
+.list .drop:focus-visible{outline:1px solid currentColor}.list .drop:hover .src{opacity:1}.list .dropbar{flex:none}.list .dropbar .drop{width:100%;justify-content:space-between}
+.list .status{flex:none;display:flex;justify-content:space-between;gap:10px;padding:2px 5px;white-space:nowrap;overflow:hidden;border-top:1px solid color-mix(in srgb,currentColor 25%,transparent)}
+.list .status span{overflow:hidden;text-overflow:ellipsis}
+.list.menu{overflow-y:auto;border:1px solid color-mix(in srgb,currentColor 45%,transparent);box-shadow:0 2px 8px rgba(0,0,0,.5)}
+.list .item{all:unset;flex:none;padding:3px 8px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.list .item:hover,.list .item:focus-visible{background:color-mix(in srgb,currentColor 22%,transparent)}.list .item.on{font-weight:bold}
+.list .group{font-size:.9em;opacity:.65;padding:3px 4px 1px;white-space:nowrap;border-top:1px solid rgba(128,128,128,.35)}
+.list .group .clr{float:right;cursor:pointer;text-decoration:underline;opacity:.9;padding-left:8px} .list .group .clr:hover{opacity:1}
+.list .group.undo{opacity:.9}
+html.edge-se *{cursor:nwse-resize!important} html.edge-ne *{cursor:nesw-resize!important} html.edge-e *{cursor:ew-resize!important} html.edge-s *{cursor:ns-resize!important}
+.list .row.queued .t::before{content:'• '}
+.list .row.held{cursor:grab} .list .row.held.dragging{opacity:.45}
+.list .row.drop-above{box-shadow:inset 0 2px 0 currentColor} .list .row.drop-below{box-shadow:inset 0 -2px 0 currentColor}
+.list .row>.x{text-align:center;opacity:0;overflow:visible} .list .row:hover>.x{opacity:.6} .list .row>.x:hover{opacity:1}
+.list .head{font-weight:bold;opacity:.8;padding:2px 4px;white-space:nowrap}
+.list .tabs{display:flex;gap:2px;padding:2px 3px 0;white-space:nowrap;opacity:1;font-weight:normal;border-bottom:1px solid rgba(128,128,128,.45)}
+.list .tabs button{all:unset;padding:1px 7px;border-radius:3px 3px 0 0;opacity:.65;cursor:default} .list .tabs button:hover{opacity:1}
+.list .tabs button[aria-selected=true]{opacity:1;font-weight:bold;background:rgba(128,128,128,.28)}
+.list .tabs button:focus-visible{outline:1px solid currentColor}
+.list .tabs .src{margin-left:auto;opacity:.65;overflow:hidden;text-overflow:ellipsis;padding:1px 4px}
+.list.browsing iframe{flex:1;border:0;width:100%;min-height:0;display:block}
+.list .tabs{max-height:40px;transition:max-height .18s ease,opacity .18s ease} .list .tabs.tucked{max-height:0;opacity:0;overflow:hidden;border-bottom-width:0;padding-top:0}
+.like{cursor:pointer}
+.list .row>.like{text-align:center;font-family:"Segoe UI Symbol";line-height:1;align-self:center;overflow:visible}
+.list .row>.like.no{opacity:0}.list .row:hover>.like.no{opacity:.6}.list .row>.like:hover{opacity:1!important}
+.list .row>.like.none{visibility:hidden}
+#heart{position:absolute;z-index:99990;font-family:"Segoe UI Symbol";text-align:center;opacity:0;transition:opacity .15s}
+#heart.in{opacity:.85}#heart.in:hover{opacity:1}
+.viz{position:absolute;left:0;top:0;width:100%;height:100%;display:block}
+.art{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+</style></head><body><div id="root"></div><script src="milk.js"></script><script src="viz.js"></script><script src="engine.js"></script></body></html>

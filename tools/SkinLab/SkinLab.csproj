@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Developer tool. Uses the player's own code and engine; the player knows nothing of it and is built without it. -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <StartupObject>SkinLab.Program</StartupObject>
+    <DefaultItemExcludes>$(DefaultItemExcludes);runs\**</DefaultItemExcludes>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\SkinPlayer\SkinPlayer.csproj" />
+    <EmbeddedResource Include="probe-head.js;probe.js;wmp.txt;report.css" LogicalName="%(Filename)%(Extension)" />
+    <Using Include="System.IO" />
+  </ItemGroup>
+</Project>

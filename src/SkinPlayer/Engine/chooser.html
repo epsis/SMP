@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Choose a visualiser</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; connect-src 'self'">
+<style>
+*{box-sizing:border-box} html,body{margin:0;height:100%;background:#1e1e1e;color:#eee;font:13px "Segoe UI",sans-serif;user-select:none;overflow:hidden}
+body{display:grid;grid-template:auto 1fr auto/1fr 360px;gap:10px 14px;padding:14px}
+header{grid-column:1/3;display:flex;gap:8px;align-items:center}
+input,select{background:#2a2a2a;color:#eee;border:1px solid #555;border-radius:4px;font:14px "Segoe UI",sans-serif;padding:6px 9px} input{flex:1;min-width:120px} select{font-size:13px}
+button{background:#3a3a3a;color:#eee;border:0;border-radius:4px;font:13px "Segoe UI",sans-serif;padding:8px 14px} button:hover{background:#484848} button.main{background:#4FA3E0;color:#000;font-weight:600} button:disabled{opacity:.4}
+:focus-visible{outline:2px solid #fff;outline-offset:1px}
+nav{display:flex;gap:4px} nav button{padding:7px 11px} nav button[aria-pressed=true]{background:#eee;color:#111}
+#grid{overflow-y:scroll;position:relative;outline:0} #grid:focus-visible{outline:1px solid #555} #all{position:relative}
+::-webkit-scrollbar{width:10px} ::-webkit-scrollbar-thumb{background:#666;border-radius:5px;border:1px solid #1e1e1e}
+.tile{position:absolute;background:#2a2a2a;border:2px solid transparent;border-radius:6px;padding:5px} .tile:hover{background:#353535} .tile.on{border-color:#4FA3E0}
+.pic{position:relative;aspect-ratio:4/3;background:#000 center/cover;border-radius:3px;overflow:hidden;display:grid;place-items:center;color:#aaa;font-size:11px;text-align:center}
+.pic canvas.viz{position:absolute;inset:0;width:100%;height:100%}
+.name{margin-top:5px;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:22px} .grp{font-size:11px;color:#aaa}
+.star{position:absolute;right:4px;bottom:8px;padding:2px 5px;background:none;font-size:17px;line-height:1;color:#888} .star:hover{background:none;color:#fff} .star.on{color:#ffc83d}
+aside{display:flex;flex-direction:column;gap:10px;min-height:0} #big{border-radius:6px} #what{font-size:15px;font-weight:600;max-height:4.2em;overflow:hidden;overflow-wrap:anywhere} #from{color:#aaa;margin-top:-6px}
+.row{display:flex;gap:8px;align-items:center} .row .main{flex:1} aside p{margin:0;color:#bbb;line-height:1.45}
+footer{grid-column:1/3;color:#bbb;font-size:12px;display:flex;justify-content:space-between;gap:20px}
+</style></head><body>
+<header><input id="search" type="search" placeholder="Search visualisers" aria-label="Search visualisers">
+<nav aria-label="Show"><button data-f="all">All</button><button data-f="star">★ Favourites</button><button data-f="wmp" title="The visualisers of Windows Media Player">WMP</button><button data-f="milk" title="MilkDrop presets, as in WinAmp (with the ones you added)">WinAmp</button><button data-f="plug" title="Visualiser plug-ins you added (.dll files made for Media Player or WinAmp)">Plug-ins</button></nav>
+<button id="folders">Folders ▾</button></header>
+<div id="grid" tabindex="0" role="listbox" aria-label="Visualisers"><div id="all"></div></div>
+<aside><div class="pic" id="big"></div><div id="what"></div><div id="from"></div>
+<div class="row"><button class="main" id="use">Use this one</button><button id="fav"></button></div>
+<div class="row"><label for="every">Change by itself</label><select id="every"><option value="0">Never</option><option value="15">Every 15 seconds</option><option value="30">Every 30 seconds</option><option value="60">Every minute</option><option value="180">Every 3 minutes</option></select></div>
+<p id="hint"></p></aside>
+<footer><span id="count"></span><span id="hear"></span></footer>
+<script src="milk.js"></script><script src="viz.js"></script><script src="chooser.js"></script></body></html>
